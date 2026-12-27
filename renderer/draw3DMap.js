@@ -1,7 +1,7 @@
-import { camera } from '../config/camera.js'
+import { player } from '../config/player.js'
 import { world } from '../config/world.js'
-import { getCameraPlane } from '../core/getCameraPlane.js'
-import { drawFloorAndCeiling } from './drawFloorAndCeiling.js'
+import { getCameraView } from '../core/getCameraView.js'
+import { drawPlanes } from './drawPlanes.js'
 import { drawWalls } from './drawWalls.js'
 
 const map3D = document.querySelector('.map3D')
@@ -9,20 +9,20 @@ const map3DCtx = map3D.getContext('2d')
 
 const { canvas_width, canvas_height } = world
 
+const imageData = map3DCtx.createImageData(canvas_width, canvas_height)
+const framebuffer = new Uint32Array(imageData.data.buffer)
+
 map3D.width = canvas_width
 map3D.height = canvas_height
 
 export const draw3DMap = (textures) => {
-  // const incio = performance.now()
+  const horizon = canvas_height / 2 + player.camera.pitch * canvas_height
+  const cameraView = getCameraView()
 
-  const horizon = canvas_height / 2 + camera.pitch * canvas_height
-  const cameraPlane = getCameraPlane()
+  const renderData = { ctx: map3DCtx, horizon, cameraView, framebuffer }
 
-  const renderData = { ctx: map3DCtx, horizon, ...cameraPlane }
-
-  drawFloorAndCeiling(renderData, textures)
+  drawPlanes(renderData, textures)
+  map3DCtx.putImageData(imageData, 0, 0)
+  
   drawWalls(renderData, textures)
-
-  // const fim = performance.now()
-  // console.log(`${(fim - incio).toFixed(2)} ms`)
 }

@@ -1,4 +1,3 @@
-import { camera } from '../config/camera.js'
 import { player } from '../config/player.js'
 import { clamp } from '../utils/clamp.js'
 
@@ -10,7 +9,7 @@ export const moveCamera = ({ movementX, movementY }, mainTag) => {
 
   player.angle += movementX * SENSITIVITY_X
 
-  const nextPitch = camera.pitch - movementY * SENSITIVITY_Y
+  const nextPitch = player.camera.pitch - movementY * SENSITIVITY_Y
 
-  camera.pitch = clamp(nextPitch, -camera.pitchLimit, camera.pitchLimit)
+  player.camera.pitch = clamp(nextPitch, -player.camera.pitchLimit, player.camera.pitchLimit)
 }

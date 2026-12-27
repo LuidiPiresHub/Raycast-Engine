@@ -19,7 +19,7 @@ export const loadTexture = async ({ url, maxSize, repeat = false }) => {
   const canvasAux = document.createElement('canvas')
   const auxCtx = canvasAux.getContext('2d')
 
-  const repeats = repeat ? Math.ceil(world.wallHeight) : 1
+  const repeats = repeat ? world.wallHeight : 1
 
   canvasAux.width = width
   canvasAux.height = height * repeats
@@ -29,15 +29,14 @@ export const loadTexture = async ({ url, maxSize, repeat = false }) => {
   }
 
   const imageData = auxCtx.getImageData(0, 0, canvasAux.width, canvasAux.height)
-  const buffer = new Uint32Array(imageData.data.buffer)
+  const pixelbuffer = new Uint32Array(imageData.data.buffer)
 
   return {
     canvas: canvasAux,
-    buffer: buffer,
+    pixelbuffer: pixelbuffer,
     canvasWidth: canvasAux.width,
     canvasHeight: canvasAux.height,
     textureWidth: width,
     textureHeight: height,
   }
 }
-
