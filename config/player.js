@@ -13,6 +13,12 @@ export const player = {
     turn: 3,
   },
 
+  jump: {
+    velocity: 0,
+    force: 3.5,
+    gravity: 12,
+  },
+
   stamina: {
     current: 100,
     drainRate: 10,
@@ -23,6 +29,7 @@ export const player = {
     moving: false,
     running: false,
     crouching: false,
+    jumping: false,
   },
 
   camera: {

@@ -1,19 +1,27 @@
 import { player } from '../config/player.js'
+import { lerp } from '../utils/lerp.js'
+
+const smooth = 8
 
 export const updateCamera = (deltaTime) => {
-  let targetFov = player.camera.fov.walk
-  let targetEyeHeight = player.camera.eyeHeight.stand
+  const { state, camera } = player
+  const { fov, eyeHeight } = camera
 
-  if (player.state.crouching) {
-    targetEyeHeight = player.camera.eyeHeight.crouch
-    targetFov = player.camera.fov.crouch
+  let targetFov = fov.walk
+  let targetEyeHeight = eyeHeight.stand
+
+  if (state.crouching) {
+    targetEyeHeight = eyeHeight.crouch
+    targetFov = fov.crouch
   }
-  
-  if (player.state.running && player.state.moving) {
-    targetFov = player.camera.fov.run
+
+  if (state.running && state.moving) {
+    targetFov = fov.run
   }
-  
-  const smooth = 8
-  player.camera.fov.current += (targetFov - player.camera.fov.current) * smooth * deltaTime
-  player.camera.eyeHeight.current += (targetEyeHeight - player.camera.eyeHeight.current) * smooth * deltaTime
+
+  fov.current = lerp(fov.current, targetFov, smooth * deltaTime)
+
+  if (!state.jumping) {
+    eyeHeight.current = lerp(eyeHeight.current, targetEyeHeight, smooth * deltaTime)
+  }
 }

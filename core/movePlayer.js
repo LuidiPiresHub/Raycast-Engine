@@ -8,60 +8,83 @@ const { map, mapWidth } = world
 const canMove = (x, y) => map[y * mapWidth + x] === 0
 
 export const movePlayer = (deltaTime) => {
+  const { state, stamina, jump, camera, speed } = player
+  const { eyeHeight, pitchSpeed, pitchLimit } = camera
+
   let nextX = player.x
   let nextY = player.y
-  let speed = player.speed.walk
+  let moveSpeed = speed.walk
   let moveX = 0
   let moveY = 0
 
   const isMoving =
-    keysMap['KeyW'] ||
-    keysMap['KeyS'] ||
-    keysMap['KeyA'] ||
-    keysMap['KeyD']
+    keysMap.KeyW ||
+    keysMap.KeyS ||
+    keysMap.KeyA ||
+    keysMap.KeyD
 
-  const isRunning = keysMap['ShiftLeft'] && player.state.moving
-  const isCrouching = keysMap['ControlLeft'] || keysMap['KeyC']
+  const isRunning = keysMap.ShiftLeft && state.moving
+  const isCrouching = keysMap.ControlLeft || keysMap.KeyC
 
-  player.state.moving = isMoving
-  player.state.running = isRunning && player.stamina.current > 0
-  player.state.crouching = isCrouching && !player.state.running
+  state.moving = isMoving
+  state.running = isRunning && stamina.current > 0
+  state.crouching = isCrouching && !state.running && !state.jumping
 
-  if (player.state.running) {
-    speed = player.speed.run
-    player.stamina.current -= player.stamina.drainRate * deltaTime
-  } else if (player.state.crouching) {
-    speed = player.speed.crouch
+  if (state.running) {
+    moveSpeed = speed.run
+    stamina.current -= stamina.drainRate * deltaTime
+  } else if (state.crouching) {
+    moveSpeed = speed.crouch
   }
 
   if (!isRunning) {
-    player.stamina.current += player.stamina.recoveryRate * deltaTime
+    stamina.current += stamina.recoveryRate * deltaTime
   }
 
-  player.stamina.current = clamp(player.stamina.current, 0, 100)
-  
+  stamina.current = clamp(stamina.current, 0, 100)
+
+  const canJump =
+    !state.jumping &&
+    !state.crouching &&
+    eyeHeight.current >= eyeHeight.stand -0.05
+
+  if (keysMap.Space && canJump) {
+    jump.velocity = jump.force
+    state.jumping = true
+  }
+
+  if (state.jumping) {
+    jump.velocity -= jump.gravity * deltaTime
+    eyeHeight.current += jump.velocity * deltaTime
+
+    if (jump.velocity < 0 && eyeHeight.current <= eyeHeight.stand) {
+      state.jumping = false
+      eyeHeight.current = eyeHeight.stand
+    }
+  }
+
   const dirX = Math.cos(player.angle)
   const dirY = Math.sin(player.angle)
 
   const perpX = -dirY
   const perpY = dirX
 
-  if (keysMap['KeyW']) {
+  if (keysMap.KeyW) {
     moveX += dirX
     moveY += dirY
   }
 
-  if (keysMap['KeyS']) {
+  if (keysMap.KeyS) {
     moveX -= dirX
     moveY -= dirY
   }
 
-  if (keysMap['KeyA']) {
+  if (keysMap.KeyA) {
     moveX -= perpX
     moveY -= perpY
   }
 
-  if (keysMap['KeyD']) {
+  if (keysMap.KeyD) {
     moveX += perpX
     moveY += perpY
   }
@@ -69,22 +92,20 @@ export const movePlayer = (deltaTime) => {
   const moveLength = Math.hypot(moveX, moveY)
 
   if (moveLength > 0) {
-    nextX += (moveX / moveLength) * speed * deltaTime
-    nextY += (moveY / moveLength) * speed * deltaTime
+    nextX += (moveX / moveLength) * moveSpeed * deltaTime
+    nextY += (moveY / moveLength) * moveSpeed * deltaTime
   }
 
-  if (keysMap['ArrowUp']) {
-    const nextPitch = player.camera.pitch + player.camera.pitchSpeed * deltaTime
-    player.camera.pitch = clamp(nextPitch, -player.camera.pitchLimit, player.camera.pitchLimit)
+  if (keysMap.ArrowUp) {
+    camera.pitch = clamp(camera.pitch + pitchSpeed * deltaTime, -pitchLimit, pitchLimit)
   }
 
-  if (keysMap['ArrowDown']) {
-    const nextPitch = player.camera.pitch - player.camera.pitchSpeed * deltaTime
-    player.camera.pitch = clamp(nextPitch, -player.camera.pitchLimit, player.camera.pitchLimit)
+  if (keysMap.ArrowDown) {
+    camera.pitch = clamp(camera.pitch - pitchSpeed * deltaTime, -pitchLimit, pitchLimit)
   }
 
-  if (keysMap['ArrowLeft']) player.angle -= player.speed.turn * deltaTime
-  if (keysMap['ArrowRight']) player.angle += player.speed.turn * deltaTime
+  if (keysMap.ArrowLeft) player.angle -= speed.turn * deltaTime
+  if (keysMap.ArrowRight) player.angle += speed.turn * deltaTime
 
   const currentX = Math.floor(player.x)
   const currentY = Math.floor(player.y)
