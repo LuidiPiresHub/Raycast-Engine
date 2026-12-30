@@ -1,42 +1,35 @@
-import { world } from '../config/world.js'
-
-export const loadTexture = async ({ url, maxSize, repeat = false }) => {
+export const loadTexture = async ({ url, max, repeats = 1 }) => {
   const img = new Image()
   img.src = url
   await img.decode()
 
-  const w = img.width
-  const h = img.height
+  const mipmaps = []
 
-  const scale = Math.min(
-    maxSize / w,
-    maxSize / h
-  )
+  while (max >= 1) {
+    const texCanvas = document.createElement('canvas')
+    const texCtx = texCanvas.getContext('2d')
 
-  const width = Math.max(1, Math.round(w * scale))
-  const height = Math.max(1, Math.round(h * scale))
+    const scale = max / Math.max(img.naturalWidth, img.naturalHeight)
 
-  const canvasAux = document.createElement('canvas')
-  const auxCtx = canvasAux.getContext('2d')
+    const w = Math.round(scale * img.naturalWidth)
+    const h = Math.round(scale * img.naturalHeight)
 
-  const repeats = repeat ? world.wallHeight : 1
+    texCanvas.width = w
+    texCanvas.height = h * repeats
 
-  canvasAux.width = width
-  canvasAux.height = height * repeats
+    texCtx.imageSmoothingQuality = 'high'
 
-  for (let i = 0; i < repeats; i++) {
-    auxCtx.drawImage(img, 0, i * height, width, height)
+    for (let i = 0; i < repeats; i++) {
+      texCtx.drawImage(img, 0, i * h, w, h)
+    }
+
+    const imageData = texCtx.getImageData(0, 0, texCanvas.width, texCanvas.height)
+    const texBuffer = new Uint32Array(imageData.data.buffer)
+
+    mipmaps.push({ texW: texCanvas.width, texH: texCanvas.height, texBuffer, texCanvas })
+
+    max >>>= 1
   }
 
-  const imageData = auxCtx.getImageData(0, 0, canvasAux.width, canvasAux.height)
-  const pixelbuffer = new Uint32Array(imageData.data.buffer)
-
-  return {
-    canvas: canvasAux,
-    pixelbuffer: pixelbuffer,
-    canvasWidth: canvasAux.width,
-    canvasHeight: canvasAux.height,
-    textureWidth: width,
-    textureHeight: height,
-  }
+  return mipmaps
 }

@@ -8,6 +8,7 @@ import { loadTexture } from './core/loadTexture.js'
 import { measure } from './renderer/perfOverlay.js'
 import { drawStamina } from './renderer/drawStamina.js'
 import { clamp } from './utils/clamp.js'
+import { world } from './config/world.js'
 
 const mainTag = document.querySelector('.main')
 const menu = document.querySelector('.menu')
@@ -99,9 +100,9 @@ const registerEvents = () => {
 }
 
 const main = async () => {
-  textures.wall = await loadTexture({ url: './assets/BackroomsWall.png', maxSize: 512, repeat: true })
-  textures.floor = await loadTexture({ url: './assets/BackroomsFloor.png', maxSize: 512, repeat: false })
-  textures.ceiling = await loadTexture({ url: './assets/BackroomsCeiling.png', maxSize: 512, repeat: false })
+  textures.wall = await loadTexture({ url: './assets/BackroomsWall.png', max: 512, repeats: world.wallHeight })
+  textures.floor = await loadTexture({ url: './assets/BackroomsFloor.png', max: 512 })
+  textures.ceiling = await loadTexture({ url: './assets/BackroomsCeiling.png', max: 512 })
 
   drawMinimap()
   drawPlayer()

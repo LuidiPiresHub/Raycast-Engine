@@ -1,6 +1,7 @@
 import { player } from '../config/player.js'
 import { world } from '../config/world.js'
 import { castRay } from '../core/castRay.js'
+import { getMipLevel } from '../utils/getMipLevel.js'
 
 const { canvas_width, canvas_height, wallHeight } = world
 
@@ -24,7 +25,7 @@ export const drawWalls = (renderData, textures) => {
   const { ctx, horizon, cameraView } = renderData
   const { dirX, dirY, planeX, planeY, projectionDistance } = cameraView
 
-  const { wall } = textures
+  const mips = textures.wall
 
   const topRelative = wallHeight - player.camera.eyeHeight.current
   const bottomRelative = -player.camera.eyeHeight.current
@@ -48,12 +49,13 @@ export const drawWalls = (renderData, textures) => {
 
     const x = rayScreenX[i]
     const wallScreenHeight = bottomScreen - topScreen
-    const textureSourceY = ((clippedTop - topScreen) / wallScreenHeight) * wall.canvasHeight
-    const textureSourceHeight = (visibleHeight / wallScreenHeight) * wall.canvasHeight
-    const wallTextureX = Math.floor(wallX * wall.textureWidth)
+    const wall = mips[getMipLevel(mips[0].texH / wallScreenHeight, mips.length)]
+    const textureSourceY = ((clippedTop - topScreen) / wallScreenHeight) * wall.texH
+    const textureSourceHeight = (visibleHeight / wallScreenHeight) * wall.texH
+    const wallTextureX = Math.floor(wallX * wall.texW)
 
     ctx.drawImage(
-      wall.canvas,
+      wall.texCanvas,
       wallTextureX,
       textureSourceY,
       1,
