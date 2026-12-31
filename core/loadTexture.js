@@ -1,4 +1,7 @@
 export const loadTexture = async ({ url, max, repeats = 1 }) => {
+  const texCanvas = document.createElement('canvas')
+  const texCtx = texCanvas.getContext('2d', { willReadFrequently: true })
+
   const img = new Image()
   img.src = url
   await img.decode()
@@ -6,9 +9,6 @@ export const loadTexture = async ({ url, max, repeats = 1 }) => {
   const mipmaps = []
 
   while (max >= 1) {
-    const texCanvas = document.createElement('canvas')
-    const texCtx = texCanvas.getContext('2d')
-
     const scale = max / Math.max(img.naturalWidth, img.naturalHeight)
 
     const w = Math.round(scale * img.naturalWidth)
@@ -26,7 +26,7 @@ export const loadTexture = async ({ url, max, repeats = 1 }) => {
     const imageData = texCtx.getImageData(0, 0, texCanvas.width, texCanvas.height)
     const texBuffer = new Uint32Array(imageData.data.buffer)
 
-    mipmaps.push({ texW: texCanvas.width, texH: texCanvas.height, texBuffer, texCanvas })
+    mipmaps.push({ texW: texCanvas.width, texH: texCanvas.height, texBuffer })
 
     max >>>= 1
   }
