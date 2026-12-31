@@ -22,7 +22,6 @@ export const draw3DMap = (textures) => {
   const renderData = { ctx: map3DCtx, horizon, cameraView, framebuffer }
 
   drawPlanes(renderData, textures)
-  map3DCtx.putImageData(imageData, 0, 0)
-  
   drawWalls(renderData, textures)
+  map3DCtx.putImageData(imageData, 0, 0)
 }

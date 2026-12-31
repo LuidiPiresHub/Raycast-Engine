@@ -6,23 +6,14 @@ import { getMipLevel } from '../utils/getMipLevel.js'
 const { canvas_width, canvas_height, wallHeight } = world
 
 const rays = canvas_width
-const columnWidth = canvas_width / rays
-
 const rayPositions = new Float32Array(rays)
-const rayScreenX = new Float32Array(rays)
 
-const preCalc = () => {
-  for (let i = 0; i < rays; i++) {
-    const planeXPosition = 2 * (i + 0.5) / rays - 1
-    rayPositions[i] = planeXPosition
-    rayScreenX[i] = i * columnWidth
-  }
+for (let i = 0; i < rays; i++) {
+  rayPositions[i] = 2 * (i + 0.5) / rays - 1
 }
 
-preCalc()
-
 export const drawWalls = (renderData, textures) => {
-  const { ctx, horizon, cameraView } = renderData
+  const { horizon, cameraView, framebuffer } = renderData
   const { dirX, dirY, planeX, planeY, projectionDistance } = cameraView
 
   const mips = textures.wall
@@ -41,29 +32,24 @@ export const drawWalls = (renderData, textures) => {
     const topScreen = horizon - (topRelative / distance) * projectionDistance
     const bottomScreen = horizon - (bottomRelative / distance) * projectionDistance
 
-    const clippedTop = Math.max(0, topScreen)
-    const clippedBottom = Math.min(canvas_height, bottomScreen)
+    const yStart = Math.max(0, Math.ceil(topScreen - 0.5))
+    const yEnd = Math.min(canvas_height, Math.ceil(bottomScreen - 0.5))
+    if (yStart >= yEnd) continue
 
-    const visibleHeight = clippedBottom - clippedTop
-    if (visibleHeight <= 0) continue
-
-    const x = rayScreenX[i]
     const wallScreenHeight = bottomScreen - topScreen
-    const wall = mips[getMipLevel(mips[0].texH / wallScreenHeight, mips.length)]
-    const textureSourceY = ((clippedTop - topScreen) / wallScreenHeight) * wall.texH
-    const textureSourceHeight = (visibleHeight / wallScreenHeight) * wall.texH
-    const wallTextureX = Math.floor(wallX * wall.texW)
+    const { texBuffer, texW, texH } = mips[getMipLevel(mips[0].texH / wallScreenHeight, mips.length)]
 
-    ctx.drawImage(
-      wall.texCanvas,
-      wallTextureX,
-      textureSourceY,
-      1,
-      textureSourceHeight,
-      Math.floor(x),
-      Math.floor(clippedTop),
-      Math.ceil(columnWidth),
-      Math.ceil(visibleHeight)
-    )
+    const texX = Math.min((wallX * texW) | 0, texW - 1)
+    const step = texH / wallScreenHeight
+
+    let v = (yStart + 0.5 - topScreen) * step
+    let index = yStart * canvas_width + i
+
+    for (let y = yStart; y < yEnd; y++) {
+      framebuffer[index] = texBuffer[(v | 0) * texW + texX]
+
+      index += canvas_width
+      v += step
+    }
   }
 }
